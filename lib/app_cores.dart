@@ -1,0 +1,10 @@
+import 'package:flutter/material.dart';
+
+class AppCores {
+  static const fundo = Color(0xFF17212E);
+  static const campo = Color(0xFF1E2A3A);
+  static const borda = Color(0xFF2B3A4D);
+  static const texto = Color(0xFFF2F5F9);
+  static const textoSuave = Color(0xFF8E9BAE);
+  static const destaque = Color(0xFFB4CEFC);
+}
