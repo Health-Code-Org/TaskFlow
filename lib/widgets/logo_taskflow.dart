@@ -11,6 +11,7 @@ class LogoTaskFlow extends StatelessWidget {
       'assets/images/logo_taskflow.webp',
       width: tamanho,
       height: tamanho,
+      fit: BoxFit.contain,
     );
   }
 }

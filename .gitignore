@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Configurações locais do Claude Code e APKs gerados
+.claude/
+*.apk

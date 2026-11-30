@@ -28,11 +28,11 @@ class _TelaSplashState extends State<TelaSplash> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: SafeArea(
         child: Stack(
           children: [
-            const Center(
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -57,7 +57,7 @@ class _TelaSplashState extends State<TelaSplash> {
                 ],
               ),
             ),
-            const Positioned(
+            Positioned(
               left: 24,
               bottom: 24,
               child: Text(

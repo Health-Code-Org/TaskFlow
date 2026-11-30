@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../app_cores.dart';
-import '../conta_teste.dart';
+import '../dados/sessao.dart';
+import '../dados/usuario_dao.dart';
 import '../widgets/logo_taskflow.dart';
+import 'tela_cadastro.dart';
+import 'tela_principal.dart';
 
 class TelaLogin extends StatefulWidget {
   const TelaLogin({super.key});
@@ -12,9 +15,12 @@ class TelaLogin extends StatefulWidget {
 }
 
 class _TelaLoginState extends State<TelaLogin> {
+  final dao = UsuarioDao();
   final emailController = TextEditingController();
   final senhaController = TextEditingController();
+
   bool senhaVisivel = false;
+  bool entrando = false;
 
   @override
   void dispose() {
@@ -23,7 +29,7 @@ class _TelaLoginState extends State<TelaLogin> {
     super.dispose();
   }
 
-  void entrar() {
+  Future<void> entrar() async {
     final email = emailController.text.trim();
     final senha = senhaController.text;
 
@@ -37,12 +43,31 @@ class _TelaLoginState extends State<TelaLogin> {
       return;
     }
 
-    if (email.toLowerCase() != ContaTeste.email || senha != ContaTeste.senha) {
+    setState(() => entrando = true);
+    final usuario = await dao.autenticar(email, senha);
+    if (!mounted) return;
+    setState(() => entrando = false);
+
+    if (usuario == null) {
       mostrarAviso('E-mail ou senha incorretos.');
       return;
     }
 
-    mostrarAviso('Login realizado.');
+    Sessao.usuario = usuario;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => const TelaPrincipal()),
+    );
+  }
+
+  Future<void> abrirCadastro() async {
+    final email = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (context) => const TelaCadastro()),
+    );
+
+    if (email == null || !mounted) return;
+    emailController.text = email;
+    senhaController.clear();
+    mostrarAviso('Conta criada. Entre com a sua senha.');
   }
 
   void mostrarAviso(String mensagem) {
@@ -97,6 +122,7 @@ class _TelaLoginState extends State<TelaLogin> {
               TextField(
                 controller: senhaController,
                 obscureText: !senhaVisivel,
+                onSubmitted: (_) => entrar(),
                 style: const TextStyle(color: AppCores.texto),
                 decoration: decoracaoCampo(
                   dica: 'Digite sua senha',
@@ -119,7 +145,9 @@ class _TelaLoginState extends State<TelaLogin> {
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
-                  onTap: () => mostrarAviso('Recuperação de senha em breve.'),
+                  onTap: () => mostrarAviso(
+                    'Procure o suporte para redefinir a senha.',
+                  ),
                   child: const Text(
                     'Esqueci minha senha',
                     style: TextStyle(
@@ -135,7 +163,7 @@ class _TelaLoginState extends State<TelaLogin> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: entrar,
+                  onPressed: entrando ? null : entrar,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppCores.destaque,
                     foregroundColor: AppCores.fundo,
@@ -144,20 +172,29 @@ class _TelaLoginState extends State<TelaLogin> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.arrow_forward, size: 20),
-                      SizedBox(width: 10),
-                      Text(
-                        'Entrar',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                  child: entrando
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: AppCores.fundo,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.arrow_forward, size: 20),
+                            SizedBox(width: 10),
+                            Text(
+                              'Entrar',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -169,7 +206,7 @@ class _TelaLoginState extends State<TelaLogin> {
                   ),
                   const SizedBox(width: 6),
                   GestureDetector(
-                    onTap: () => mostrarAviso('Cadastro em breve.'),
+                    onTap: abrirCadastro,
                     child: const Text(
                       'Criar conta',
                       style: TextStyle(
